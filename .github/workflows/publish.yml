@@ -1,8 +1,6 @@
-# Publishes the version of a tag (v0.1.0): to the Visual Studio Marketplace (secret VSCE_PAT), to
-# Open VSX (secret OVSX_PAT), each only once its secret is set, and as a .vsix on the release of the
-# tag on GitHub, with the notes of the version in CHANGELOG.md. The tag may come from a release made
-# on GitHub (Releases, Draft a new release, a new tag on publish): the .vsix is then added to that
-# release, and its notes are those of CHANGELOG.md if it has none.
+# Publishes the version of a tag (v0.1.0) to the Visual Studio Marketplace (OIDC),
+# to Open VSX (secret OVSX_PAT), and as a .vsix on the GitHub release, with the
+# notes of the version in CHANGELOG.md.
 name: Publish
 
 on:
@@ -11,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   publish:
@@ -29,14 +28,7 @@ jobs:
       - run: npx vsce package --out "koji-${GITHUB_REF_NAME#v}.vsix"
 
       - name: Visual Studio Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -z "$VSCE_PAT" ]; then
-            echo "no VSCE_PAT: not published to the Marketplace"
-            exit 0
-          fi
-          npx vsce publish --packagePath "koji-${GITHUB_REF_NAME#v}.vsix"
+        run: npx vsce publish --oidc --packagePath "koji-${GITHUB_REF_NAME#v}.vsix"
 
       - name: Open VSX
         env:
