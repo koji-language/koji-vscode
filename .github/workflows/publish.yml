@@ -28,7 +28,7 @@ jobs:
       - run: npx vsce package --out "koji-${GITHUB_REF_NAME#v}.vsix"
 
       - name: Visual Studio Marketplace
-        run: npx vsce publish --oidc --packagePath "koji-${GITHUB_REF_NAME#v}.vsix"
+        run: npx vsce publish --oidc --skip-duplicate --packagePath "koji-${GITHUB_REF_NAME#v}.vsix"
 
       - name: Open VSX
         env:
@@ -38,7 +38,7 @@ jobs:
             echo "no OVSX_PAT: not published to Open VSX"
             exit 0
           fi
-          npx ovsx publish "koji-${GITHUB_REF_NAME#v}.vsix"
+          npx ovsx publish --skip-duplicate "koji-${GITHUB_REF_NAME#v}.vsix"
 
       - name: The notes of the version, from CHANGELOG.md
         run: awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = index($0, "## " version) == 1; next } found' CHANGELOG.md > NOTES.md
